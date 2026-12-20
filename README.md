@@ -1,7 +1,7 @@
 <p align="center"><img src="https://github.com/jonathanlinat/quake-leveldesign-starterkit/assets/14064112/03402bb0-65fe-4b86-a95d-3b92aeb044b7"></p>
 <h1 align="center">Quake Level Design Starter Kit</h1>
 
-**Quake Level Design Starter Kit**, also known as **QLDSK**, consolidates various tools and resources into one comprehensive package, facilitating quick and easy creation of **Quake** and **GoldSrc** engine-based maps with just a few clicks.
+**Quake Level Design Starter Kit** (**QLDSK**) bundles the tools and resources for making maps for **Quake** and **GoldSrc** engine games into one package, so you can get started in a few clicks.
 
 ![qldsk-preview](https://github.com/user-attachments/assets/2ac3a477-f00e-4de9-a5e5-2d572f3cc259)
 
@@ -13,7 +13,7 @@
 | --- | --- |
 | [![Get the Latest Stable Release](https://badgen.net/badge/Stable/QLDSK%20v20260105%20(fd75e71e99)?icon=github)](https://github.com/jonathanlinat/quake-leveldesign-starterkit/releases/latest) | [![Get the Latest Weekly (Unstable) Release](https://badgen.net/github/release/jonathanlinat/quake-leveldesign-starterkit?icon=github&label=Unstable%20(Weekly)&color=orange)](https://github.com/jonathanlinat/quake-leveldesign-starterkit/releases) |
 
-Now, proceed to [read the documentation](https://github.com/jonathanlinat/quake-leveldesign-starterkit/wiki) to install, set up and start using this project
+To install and set up the kit, [read the documentation](https://github.com/jonathanlinat/quake-leveldesign-starterkit/wiki).
 
 | 💬 Do You Still Need Support? |
 | --- |
@@ -23,44 +23,44 @@ Now, proceed to [read the documentation](https://github.com/jonathanlinat/quake-
 
 ## Features
 
-The current version of **QLDSK** includes the following set of applications, tools and extras:
+**QLDSK** includes the following applications, tools and extras.
 
 ### Applications
 
 * **TrenchBroom**, Kristian Duske [[GitHub](https://github.com/TrenchBroom/TrenchBroom)] [[Website](http://kristianduske.com/trenchbroom)] [[Discord](https://discord.gg/txsKc3EARW)]
-   - A free, open-source, cross-platform level editor designed specifically for Quake engine-based games. It is compatible with games like Quake and Half-Life and can be run on multiple operating systems. It is recognized for its ease of use, offering simple and advanced tools that enable designers to craft complex and engaging levels without much difficulty.
+   - A free, open-source, cross-platform level editor for Quake engine games such as Quake and Half-Life. It's known for being easy to use, and its simple and advanced tools let you build complex levels without much difficulty.
 * **ericw-tools**, Eric Wasylishen [[GitHub](https://github.com/ericwa/ericw-tools)] [[Documentation](https://ericw-tools.readthedocs.io)]
-   - A suite of command-line utilities for building levels (maps) for games like Quake and Half-Life represents an evolved branch of Tyrann's original Quake tools. This suite focuses on adding advanced lighting features, some of which are borrowed from [q3map2](http://q3map2.robotrenegade.com/), and includes bugfixes for the `qbsp` tool, which is used for constructing the block structure of the map.
+   - Command-line tools for building Quake and Half-Life levels (maps), descended from Tyrann's original Quake tools. They add advanced lighting features, some borrowed from [q3map2](http://q3map2.robotrenegade.com/), and fix bugs in `qbsp`, the tool that builds the map's block structure.
 
 ### Tools
 
-* **Ironwail**, Andrei Drexler [[GitHub](https://github.com/andrei-drexler/ironwail)] [[Twitter](https://twitter.com/andrei_drexler)] 
-   - An advanced fork of QuakeSpasm, a popular source port of the Quake engine, aimed at enhancing performance and introducing additional features. It has been optimized for high performance, incorporating modern techniques such as culling, GPU-accelerated lightmap updates, and compute shaders, allowing it to handle highly detailed Quake maps at high framerates.
+* **Ironwail**, Andrei Drexler [[GitHub](https://github.com/andrei-drexler/ironwail)] [[Twitter](https://twitter.com/andrei_drexler)]
+   - A fork of QuakeSpasm, a popular Quake source port, focused on performance and extra features. It uses techniques such as culling, GPU-accelerated lightmap updates and compute shaders, so it can run highly detailed Quake maps at high framerates.
 * **Quake CLI Tools**, Joshua Skelton [[GitHub](https://github.com/joshuaskelly/quake-cli-tools)] [[Usage](https://www.youtube.com/watch?v=zJ0RX62VYaA)] [[Website](https://joshua.itch.io/quake-tools)] [[Discord](https://discord.gg/PyqRPNwnk7)]
-   - A collection of command-line utilities to facilitate the creation of content for the Quake game series. These tools can perform various tasks, including managing `.pak` and `.wad` files, adding and extracting files, converting `.bsp` files to `.wad` files, and even creating `.svg` files from `.bsp` files.
+   - Command-line utilities for creating Quake content. They manage `.pak` and `.wad` files, add and extract files, convert `.bsp` files to `.wad` files, and create `.svg` files from `.bsp` files.
 * **goldutil**, Léo Peltier [[GitHub](https://github.com/L-P/goldutil)]
-   - A comprehensive suite of GoldSrc engine CLI utilities for content creation, offering `.wad` and `.spr` files management, entity graph generation, and `.map` file cleanup to streamline TrenchBroom workflows.
+   - Command-line utilities for GoldSrc content creation. They manage `.wad` and `.spr` files, generate entity graphs, and clean up `.map` files to make TrenchBroom workflows smoother.
 
 ### Extras
 
 #### Quake
 
 * **Prototype WAD**, Aleksander Marhall [[Slipseer](https://www.slipseer.com/index.php?resources/prototype-wad.263)]
-   - A resource containing Quake textures designed for map prototyping. It features 273 prototype textures that are indexed to Quake's palette. The collection includes basic checker textures in eight base colours, three shades, and four sizes (16x16, 32x32, 64x64, and 128x128). It also contains solid colour textures, including fullbright and specialized textures.
+   - 273 textures for prototyping Quake maps, all indexed to Quake's palette. They include checker textures in eight base colours, three shades and four sizes (16x16, 32x32, 64x64 and 128x128), plus solid colour textures, including fullbright and special-purpose ones.
 * **Quake Palette**, Spiney [[Quake Wiki](https://quakewiki.org/wiki/Quake_palette)]
-   - The original Quake's palette provided in multiple formats: `.lmp`, `.aco`, `.act`, `.ase`, `.pal`, `.png` and `.txt`.
+   - The original Quake palette in `.lmp`, `.aco`, `.act`, `.ase`, `.pal`, `.png` and `.txt` formats.
 * **TrenchBroom Quake Map Source**, Atul Varma [[The Level Design Book](https://book.leveldesignbook.com/appendix/resources/quake)]
-   - A collection of the original Quake `.map` source files, as released by John Romero in 2006. These files have been converted to a modern format compatible with TrenchBroom. The texture references in these files have also been fixed with a repackaged `quake101.wad` file.
+   - The original Quake `.map` source files that John Romero released in 2006, converted to a modern format TrenchBroom can open. Their texture references have been fixed to use a repackaged `quake101.wad` file.
 
 #### GoldSrc
 
 * **Digit's Developer Textures**, Digit404 [[GameBanana](https://gamebanana.com/mods/6693)]
-   - A curated set of simplified, unobtrusive developer textures designed specifically for map developers, simplifying the process of scene blocking by eliminating the need for texture selection. These textures enhance focus on the layout and structural aspects, facilitating a more productive and uninterrupted mapping experience. Especially suitable for beginners.
+   - Simple, unobtrusive developer textures for blocking out scenes, so you don't have to stop and pick textures while you work on layout and structure. Especially suitable for beginners.
 
 ---
 
 ## License
 
-**Quake Level Design Starter Kit**, also known as **QLDSK**, and its infrastructure are [CC0 1.0 Universal licensed](LICENSE).
+**Quake Level Design Starter Kit** (**QLDSK**) and its infrastructure are licensed under [CC0 1.0 Universal](LICENSE).
 
-The licenses of the compiled and released tools vary and are independent of **QLDSK**'s licensing. There is no guarantee that all tools will work perfectly in every scenario, and users should use them at their discretion.
+Each tool that **QLDSK** compiles and releases has its own license, independent of **QLDSK**'s. Some tools may not work perfectly in every situation, so use them at your own discretion.

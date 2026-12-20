@@ -8,5 +8,12 @@ runs:
   steps:
     - run: |
         set -euo pipefail
-        echo "CICD_OPERATING_SYSTEM_NAME=$([[ "${{ inputs.MATRIX_OS }}" == ubuntu* ]] && echo linux || echo "${{ inputs.MATRIX_OS }}" | cut -d'-' -f1)" >> $GITHUB_ENV
+        if [[ "${MATRIX_OS}" == ubuntu* ]]; then
+          os_name=linux
+        else
+          os_name="${MATRIX_OS%%-*}"
+        fi
+        echo "CICD_OPERATING_SYSTEM_NAME=${os_name}" >> "$GITHUB_ENV"
       shell: bash
+      env:
+        MATRIX_OS: ${{ inputs.MATRIX_OS }}

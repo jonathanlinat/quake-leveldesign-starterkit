@@ -15,7 +15,7 @@ runs:
     - id: check-version
       run: |
         set -euo pipefail
-        HEADERS=$(curl -sIL "${{ inputs.DOWNLOAD_URL }}" --max-time 30 --retry 2 || echo "")
+        HEADERS=$(curl -sIL "${DOWNLOAD_URL}" --max-time 30 --retry 2 || echo "")
         if [ -z "$HEADERS" ]; then
           VERSION="url-fallback"
         else
@@ -31,13 +31,16 @@ runs:
           fi
         fi
         if [ "$VERSION" = "url-fallback" ]; then
-          VERSION_HASH=$(echo "${{ inputs.DOWNLOAD_URL }}" | sha256sum | cut -d' ' -f1 | cut -c1-16)
+          VERSION_HASH=$(echo "${DOWNLOAD_URL}" | sha256sum | cut -d' ' -f1 | cut -c1-16)
         else
           VERSION_HASH=$(echo "$VERSION" | sha256sum | cut -d' ' -f1 | cut -c1-16)
         fi
-        echo "CACHE_KEY=extras-${{ inputs.FILENAME }}-${VERSION_HASH}" >> $GITHUB_OUTPUT
+        echo "CACHE_KEY=extras-${FILENAME}-${VERSION_HASH}" >> "$GITHUB_OUTPUT"
       shell: bash
-    - uses: actions/cache/restore@v6
+      env:
+        DOWNLOAD_URL: ${{ inputs.DOWNLOAD_URL }}
+        FILENAME: ${{ inputs.FILENAME }}
+    - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       id: cache-restore
       with:
         key: ${{ steps.check-version.outputs.CACHE_KEY }}
@@ -46,10 +49,14 @@ runs:
       working-directory: working-directory/
       run: |
         set -euo pipefail
-        mkdir -p extras-cache/${{ inputs.FILENAME }}/
-        curl -L "${{ inputs.DOWNLOAD_URL }}" -o "extras-cache/${{ inputs.FILENAME }}/download.${{ inputs.FILE_TYPE }}" --retry 3 --retry-delay 5 --retry-max-time 600 --max-time 600 --fail --show-error
+        mkdir -p "extras-cache/${FILENAME}/"
+        curl -L "${DOWNLOAD_URL}" -o "extras-cache/${FILENAME}/download.${FILE_TYPE}" --retry 3 --retry-delay 5 --retry-max-time 600 --max-time 600 --fail --show-error
       shell: bash
-    - uses: actions/cache/save@v6
+      env:
+        DOWNLOAD_URL: ${{ inputs.DOWNLOAD_URL }}
+        FILENAME: ${{ inputs.FILENAME }}
+        FILE_TYPE: ${{ inputs.FILE_TYPE }}
+    - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       if: steps.cache-restore.outputs.cache-hit != 'true'
       with:
         key: ${{ steps.check-version.outputs.CACHE_KEY }}
@@ -57,6 +64,10 @@ runs:
     - working-directory: working-directory/
       run: |
         set -euo pipefail
-        mkdir -p "${{ inputs.DESTINATION_PATH }}"
-        7z x "extras-cache/${{ inputs.FILENAME }}/download.${{ inputs.FILE_TYPE }}" -o"${{ inputs.DESTINATION_PATH }}" -y
+        mkdir -p "${DESTINATION_PATH}"
+        7z x "extras-cache/${FILENAME}/download.${FILE_TYPE}" -o"${DESTINATION_PATH}" -y
       shell: bash
+      env:
+        DESTINATION_PATH: ${{ inputs.DESTINATION_PATH }}
+        FILENAME: ${{ inputs.FILENAME }}
+        FILE_TYPE: ${{ inputs.FILE_TYPE }}

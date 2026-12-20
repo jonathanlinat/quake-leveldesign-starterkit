@@ -3,6 +3,7 @@ on:
   workflow_run:
     workflows: Continuous Building
     types: completed
+    branches: [main]
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -21,9 +22,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout the local repository files
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.workflow_run.head_sha }}
       - name: Check the previous workflow status
         uses: ./.github/actions/_shared/check-previous-workflow-status
   create-release-notes:
@@ -33,11 +36,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout the local repository files
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Set the current date
-        uses: ./.github/actions/_shared/set-current-date
+          persist-credentials: false
+          ref: ${{ github.event.workflow_run.head_sha }}
       - name: "Metadata: Download and unpack the artifact"
         uses: ./.github/actions/continuous-packing/download-unpack-artifact/metadata
         with:
@@ -47,10 +50,11 @@ jobs:
           CICD_PROJECT_SLUG: ${{ env.CICD_PROJECT_SLUG }}
           CICD_WORKFLOW: continuous-building.yml
           LIST_METADATA_FILES: trenchbroom,ericw-tools,ironwail,quake-cli-tools,goldutil,extras
+          RUN_ID: ${{ github.event.workflow_run.id }}
       - name: Pack and upload the artifact
         uses: ./.github/actions/_shared/pack-upload-artifact
         with:
-          ARTIFACT_FILENAME: ${{ env.CICD_PROJECT_SLUG }}-${{ env.CICD_CURRENT_DATE }}-release-notes
+          ARTIFACT_FILENAME: ${{ env.CICD_PROJECT_SLUG }}-release-notes
           ARTIFACT_PATH: ${{ env.CICD_PROJECT_SLUG }}-release-notes/
   pack-binaries:
     name: Pack the binaries
@@ -63,11 +67,11 @@ jobs:
         os: [ubuntu-24.04, windows-2022]
     steps:
       - name: Checkout the local repository files
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Set the current date
-        uses: ./.github/actions/_shared/set-current-date
+          persist-credentials: false
+          ref: ${{ github.event.workflow_run.head_sha }}
       - name: Set the operating system name
         uses: ./.github/actions/_shared/set-operating-system-name
         with:
@@ -80,6 +84,7 @@ jobs:
           CICD_OPERATING_SYSTEM_NAME: ${{ env.CICD_OPERATING_SYSTEM_NAME }}
           CICD_PROJECT_SLUG: ${{ env.CICD_PROJECT_SLUG }}
           CICD_WORKFLOW: continuous-building.yml
+          RUN_ID: ${{ github.event.workflow_run.id }}
       - name: "ericw-tools: Download and unpack the artifact"
         uses: ./.github/actions/continuous-packing/download-unpack-artifact/files
         with:
@@ -88,6 +93,7 @@ jobs:
           CICD_OPERATING_SYSTEM_NAME: ${{ env.CICD_OPERATING_SYSTEM_NAME }}
           CICD_PROJECT_SLUG: ${{ env.CICD_PROJECT_SLUG }}
           CICD_WORKFLOW: continuous-building.yml
+          RUN_ID: ${{ github.event.workflow_run.id }}
       - name: "Ironwail: Download and unpack the artifact"
         uses: ./.github/actions/continuous-packing/download-unpack-artifact/files
         with:
@@ -96,6 +102,7 @@ jobs:
           CICD_OPERATING_SYSTEM_NAME: ${{ env.CICD_OPERATING_SYSTEM_NAME }}
           CICD_PROJECT_SLUG: ${{ env.CICD_PROJECT_SLUG }}
           CICD_WORKFLOW: continuous-building.yml
+          RUN_ID: ${{ github.event.workflow_run.id }}
       - name: "Quake CLI Tools: Download and unpack the artifact"
         uses: ./.github/actions/continuous-packing/download-unpack-artifact/files
         with:
@@ -104,6 +111,7 @@ jobs:
           CICD_OPERATING_SYSTEM_NAME: ${{ env.CICD_OPERATING_SYSTEM_NAME }}
           CICD_PROJECT_SLUG: ${{ env.CICD_PROJECT_SLUG }}
           CICD_WORKFLOW: continuous-building.yml
+          RUN_ID: ${{ github.event.workflow_run.id }}
       - name: "goldutil: Download and unpack the artifact"
         uses: ./.github/actions/continuous-packing/download-unpack-artifact/files
         with:
@@ -112,6 +120,7 @@ jobs:
           CICD_OPERATING_SYSTEM_NAME: ${{ env.CICD_OPERATING_SYSTEM_NAME }}
           CICD_PROJECT_SLUG: ${{ env.CICD_PROJECT_SLUG }}
           CICD_WORKFLOW: continuous-building.yml
+          RUN_ID: ${{ github.event.workflow_run.id }}
       - name: "Extras: Download and unpack the artifact"
         uses: ./.github/actions/continuous-packing/download-unpack-artifact/files
         with:
@@ -120,14 +129,15 @@ jobs:
           CICD_OPERATING_SYSTEM_NAME: ${{ env.CICD_OPERATING_SYSTEM_NAME }}
           CICD_PROJECT_SLUG: ${{ env.CICD_PROJECT_SLUG }}
           CICD_WORKFLOW: continuous-building.yml
+          RUN_ID: ${{ github.event.workflow_run.id }}
       - name: Copy the local Markdown and LICENSE files
         run: |
           set -euo pipefail
-          find . -maxdepth 1 -name '*.md' ! -name 'YAML_LINTING_SETUP.md' -exec cp {} "${{ env.CICD_PROJECT_SLUG }}-${{ env.CICD_OPERATING_SYSTEM_NAME }}/" \;
-          cp LICENSE "${{ env.CICD_PROJECT_SLUG }}-${{ env.CICD_OPERATING_SYSTEM_NAME }}/"
+          find . -maxdepth 1 -name '*.md' ! -name 'DEVELOPMENT.md' -exec cp {} "${CICD_PROJECT_SLUG}-${CICD_OPERATING_SYSTEM_NAME}/" \;
+          cp LICENSE "${CICD_PROJECT_SLUG}-${CICD_OPERATING_SYSTEM_NAME}/"
         shell: bash
       - name: Pack and upload the artifact
         uses: ./.github/actions/_shared/pack-upload-artifact
         with:
-          ARTIFACT_FILENAME: ${{ env.CICD_PROJECT_SLUG }}-${{ env.CICD_CURRENT_DATE }}-${{ env.CICD_OPERATING_SYSTEM_NAME }}
+          ARTIFACT_FILENAME: ${{ env.CICD_PROJECT_SLUG }}-${{ env.CICD_OPERATING_SYSTEM_NAME }}
           ARTIFACT_PATH: ${{ env.CICD_PROJECT_SLUG }}-${{ env.CICD_OPERATING_SYSTEM_NAME }}/

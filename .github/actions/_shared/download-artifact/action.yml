@@ -1,16 +1,19 @@
 name: download-artifact
-description: Downloads a build artifact from a previous workflow run.
+description: Downloads a build artifact from a specific previous workflow run.
 inputs:
   ARTIFACT_FILENAME:
     required: true
   CICD_WORKFLOW:
     required: true
+  RUN_ID:
+    required: true
 runs:
   using: composite
   steps:
-    - uses: dawidd6/action-download-artifact@v21
+    - uses: dawidd6/action-download-artifact@b6e2e70617bc3265edd6dab6c906732b2f1ae151 # v21
       with:
         name: ${{ inputs.ARTIFACT_FILENAME }}
         name_is_regexp: true
+        run_id: ${{ inputs.RUN_ID }}
         skip_unpack: true
         workflow: ${{ inputs.CICD_WORKFLOW }}

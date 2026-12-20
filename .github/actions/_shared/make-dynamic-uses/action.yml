@@ -8,7 +8,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: jenseng/dynamic-uses@v1
+    - uses: jenseng/dynamic-uses@8bc24f0360175e710da532c4d19eafdbed489a06 # v1.1.1
       with:
         uses: ${{ inputs.USES_PATH }}
         with: ${{ inputs.USES_INPUTS }}

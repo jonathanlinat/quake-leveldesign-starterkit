@@ -9,5 +9,5 @@ runs:
     - working-directory: ${{ inputs.CICD_WORKING_DIRECTORY }}
       run: |
         set -euo pipefail
-        echo "GIT_CURRENT_COMMIT_HEAD_SHA=$(git rev-parse --short=10 HEAD)" >> $GITHUB_ENV
+        echo "GIT_CURRENT_COMMIT_HEAD_SHA=$(git rev-parse --short=10 HEAD)" >> "$GITHUB_ENV"
       shell: bash

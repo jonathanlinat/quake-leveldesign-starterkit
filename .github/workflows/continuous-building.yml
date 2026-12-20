@@ -10,7 +10,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 permissions:
-  packages: write
+  contents: read
 jobs:
   generate-metadata:
     name: Generate metadata
@@ -49,9 +49,10 @@ jobs:
             filename: extras
     steps:
       - name: Checkout the local repository files
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Generate the metadata
         uses: ./.github/actions/_shared/make-dynamic-uses
         with:
@@ -67,6 +68,9 @@ jobs:
     needs: generate-metadata
     runs-on: ${{ matrix.os }}
     timeout-minutes: 180
+    permissions:
+      contents: read
+      packages: write
     strategy:
       fail-fast: false
       matrix:
@@ -84,9 +88,10 @@ jobs:
             repository: L-P/goldutil
     steps:
       - name: Checkout the local repository files
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Set the operating system name
         uses: ./.github/actions/_shared/set-operating-system-name
         with:
@@ -114,9 +119,10 @@ jobs:
           - filename: extras
     steps:
       - name: Checkout the local repository files
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Set the operating system name
         uses: ./.github/actions/_shared/set-operating-system-name
         with:

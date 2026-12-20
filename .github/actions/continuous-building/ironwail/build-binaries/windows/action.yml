@@ -22,13 +22,14 @@ runs:
       id: cache-restore
       uses: ./.github/actions/_shared/cache-restore
       with:
-        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}
+        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}-${{ hashFiles('.github/actions/continuous-building/ironwail/build-binaries/windows/**') }}
         PATH: working-directory/${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}/
     - name: Set specific environment variables
       if: steps.cache-restore.outputs.CACHE_HIT != 'true'
       working-directory: working-directory/
       run: |
         $ErrorActionPreference = 'Stop'
+        $PSNativeCommandUseErrorActionPreference = $true
         $gitrev = $(git describe --always)
         $gitbranch = $(git branch --show-current)
         $ver_suffix = ("$gitbranch" -eq "master" -Or "$gitbranch" -eq "main") ? "-$gitrev" : "-$gitbranch-$gitrev"
@@ -50,9 +51,10 @@ runs:
       working-directory: working-directory/
       run: |
         $ErrorActionPreference = 'Stop'
+        $PSNativeCommandUseErrorActionPreference = $true
         $msbuild = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -requires Microsoft.Component.MSBuild -find MSBuild\**\Bin\MSBuild.exe | Select-Object -First 1
+        if (-not $msbuild) { throw "MSBuild not found" }
         & $msbuild Windows\VisualStudio\${env:ARTIFACT_FILENAME}.sln -property:Configuration=Release -property:Platform=x64 -maxcpucount -verbosity:minimal
-        if (-not $?) { throw "Build failed" }
       shell: pwsh
       env:
         ARTIFACT_FILENAME: ${{ inputs.ARTIFACT_FILENAME }}
@@ -61,6 +63,7 @@ runs:
       working-directory: working-directory/
       run: |
         $ErrorActionPreference = 'Stop'
+        $PSNativeCommandUseErrorActionPreference = $true
         $compiledir = "Windows\VisualStudio\${env:BUILD_DIR}"
         $zipdir = "${env:BUILD_ARTIFACT}"
         mkdir -p $zipdir | Out-Null
@@ -78,5 +81,5 @@ runs:
       if: steps.cache-restore.outputs.CACHE_HIT != 'true'
       uses: ./.github/actions/_shared/cache-save
       with:
-        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}
+        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}-${{ hashFiles('.github/actions/continuous-building/ironwail/build-binaries/windows/**') }}
         PATH: working-directory/${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}/

@@ -29,25 +29,28 @@ runs:
       working-directory: working-directory/
       run: |
         set -euo pipefail
-        mkdir -p ${{ inputs.ARTIFACT_FILENAME }}-metadata/
-        echo "
-        ### ${{ inputs.ARTIFACT_NAME }}" >> ${{ inputs.ARTIFACT_FILENAME }}-metadata/METADATA.md
+        mkdir -p "${ARTIFACT_FILENAME}-metadata/"
+        printf '\n### %s\n' "${ARTIFACT_NAME}" >> "${ARTIFACT_FILENAME}-metadata/METADATA.md"
       shell: bash
+      env:
+        ARTIFACT_FILENAME: ${{ inputs.ARTIFACT_FILENAME }}
+        ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
     - name: Create the Quake section
       working-directory: working-directory/
       run: |
         set -euo pipefail
-        echo "
-        #### Quake
-        " >> ${{ inputs.ARTIFACT_FILENAME }}-metadata/METADATA.md
+        printf '\n#### Quake\n\n' >> "${ARTIFACT_FILENAME}-metadata/METADATA.md"
       shell: bash
+      env:
+        ARTIFACT_FILENAME: ${{ inputs.ARTIFACT_FILENAME }}
     - name: "${{ env.EXTRA_NAME }}: Create the content"
       working-directory: working-directory/
       run: |
         set -euo pipefail
-        echo "- **${{ env.EXTRA_NAME }}**, ${{ env.EXTRA_AUTHOR_NAME }} [[${{ env.EXTRA_SOURCE_NAME }}](${{ env.EXTRA_DETAILS_URL }})]" >> ${{ inputs.ARTIFACT_FILENAME }}-metadata/METADATA.md
+        printf -- '- **%s**, %s [[%s](%s)]\n' "${EXTRA_NAME}" "${EXTRA_AUTHOR_NAME}" "${EXTRA_SOURCE_NAME}" "${EXTRA_DETAILS_URL}" >> "${ARTIFACT_FILENAME}-metadata/METADATA.md"
       shell: bash
       env:
+        ARTIFACT_FILENAME: ${{ inputs.ARTIFACT_FILENAME }}
         EXTRA_NAME: Prototype WAD
         EXTRA_AUTHOR_NAME: Aleksander Marhall
         EXTRA_SOURCE_NAME: Slipseer
@@ -56,9 +59,10 @@ runs:
       working-directory: working-directory/
       run: |
         set -euo pipefail
-        echo "- **${{ env.EXTRA_NAME }}**, ${{ env.EXTRA_AUTHOR_NAME }} [[${{ env.EXTRA_SOURCE_NAME }}](${{ env.EXTRA_DETAILS_URL }})]" >> ${{ inputs.ARTIFACT_FILENAME }}-metadata/METADATA.md
+        printf -- '- **%s**, %s [[%s](%s)]\n' "${EXTRA_NAME}" "${EXTRA_AUTHOR_NAME}" "${EXTRA_SOURCE_NAME}" "${EXTRA_DETAILS_URL}" >> "${ARTIFACT_FILENAME}-metadata/METADATA.md"
       shell: bash
       env:
+        ARTIFACT_FILENAME: ${{ inputs.ARTIFACT_FILENAME }}
         EXTRA_NAME: Quake Palette
         EXTRA_AUTHOR_NAME: Spiney
         EXTRA_SOURCE_NAME: Quake Wiki
@@ -67,9 +71,10 @@ runs:
       working-directory: working-directory/
       run: |
         set -euo pipefail
-        echo "- **${{ env.EXTRA_NAME }}**, ${{ env.EXTRA_AUTHOR_NAME }} [[${{ env.EXTRA_SOURCE_NAME }}](${{ env.EXTRA_DETAILS_URL }})]" >> ${{ inputs.ARTIFACT_FILENAME }}-metadata/METADATA.md
+        printf -- '- **%s**, %s [[%s](%s)]\n' "${EXTRA_NAME}" "${EXTRA_AUTHOR_NAME}" "${EXTRA_SOURCE_NAME}" "${EXTRA_DETAILS_URL}" >> "${ARTIFACT_FILENAME}-metadata/METADATA.md"
       shell: bash
       env:
+        ARTIFACT_FILENAME: ${{ inputs.ARTIFACT_FILENAME }}
         EXTRA_NAME: TrenchBroom Quake Map Source
         EXTRA_AUTHOR_NAME: Atul Varma
         EXTRA_SOURCE_NAME: The Level Design Book
@@ -78,17 +83,18 @@ runs:
       working-directory: working-directory/
       run: |
         set -euo pipefail
-        echo "
-        #### GoldSrc
-        " >> ${{ inputs.ARTIFACT_FILENAME }}-metadata/METADATA.md
+        printf '\n#### GoldSrc\n\n' >> "${ARTIFACT_FILENAME}-metadata/METADATA.md"
       shell: bash
+      env:
+        ARTIFACT_FILENAME: ${{ inputs.ARTIFACT_FILENAME }}
     - name: "${{ env.EXTRA_NAME }}: Create the content"
       working-directory: working-directory/
       run: |
         set -euo pipefail
-        echo "- **${{ env.EXTRA_NAME }}**, ${{ env.EXTRA_AUTHOR_NAME }} [[${{ env.EXTRA_SOURCE_NAME }}](${{ env.EXTRA_DETAILS_URL }})]" >> ${{ inputs.ARTIFACT_FILENAME }}-metadata/METADATA.md
+        printf -- '- **%s**, %s [[%s](%s)]\n' "${EXTRA_NAME}" "${EXTRA_AUTHOR_NAME}" "${EXTRA_SOURCE_NAME}" "${EXTRA_DETAILS_URL}" >> "${ARTIFACT_FILENAME}-metadata/METADATA.md"
       shell: bash
       env:
+        ARTIFACT_FILENAME: ${{ inputs.ARTIFACT_FILENAME }}
         EXTRA_NAME: Digit's Developer Textures
         EXTRA_AUTHOR_NAME: Digit404
         EXTRA_SOURCE_NAME: GameBanana

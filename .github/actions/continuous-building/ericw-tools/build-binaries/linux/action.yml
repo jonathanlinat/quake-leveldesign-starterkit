@@ -22,7 +22,7 @@ runs:
       id: cache-restore
       uses: ./.github/actions/_shared/cache-restore
       with:
-        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}
+        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}-${{ hashFiles('.github/actions/continuous-building/ericw-tools/build-binaries/linux/**', '.github/actions/_shared/install-qt/**') }}
         PATH: working-directory/${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}/
     - name: Install Qt
       if: steps.cache-restore.outputs.CACHE_HIT != 'true'
@@ -34,7 +34,7 @@ runs:
       if: steps.cache-restore.outputs.CACHE_HIT != 'true'
       run: |
         set -euo pipefail
-        echo "USE_SYSTEM_TBB_AND_EMBREE=1" >> $GITHUB_ENV
+        echo "USE_SYSTEM_TBB_AND_EMBREE=1" >> "$GITHUB_ENV"
       shell: bash
     - name: Install dependencies
       if: steps.cache-restore.outputs.CACHE_HIT != 'true'
@@ -55,11 +55,14 @@ runs:
       working-directory: working-directory/
       run: |
         set -euo pipefail
-        7z x "$(find build-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}/ -type f -name '${{ inputs.ARTIFACT_FILENAME }}-*.zip' | head -n 1)" -o"${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}/" -y
+        7z x "$(find "build-${CICD_OPERATING_SYSTEM_NAME}/" -type f -name "${ARTIFACT_FILENAME}-*.zip" | head -n 1)" -o"${ARTIFACT_FILENAME}-files-${CICD_OPERATING_SYSTEM_NAME}/" -y
       shell: bash
+      env:
+        ARTIFACT_FILENAME: ${{ inputs.ARTIFACT_FILENAME }}
+        CICD_OPERATING_SYSTEM_NAME: ${{ inputs.CICD_OPERATING_SYSTEM_NAME }}
     - name: Save the artifact as cache
       if: steps.cache-restore.outputs.CACHE_HIT != 'true'
       uses: ./.github/actions/_shared/cache-save
       with:
-        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}
+        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}-${{ hashFiles('.github/actions/continuous-building/ericw-tools/build-binaries/linux/**', '.github/actions/_shared/install-qt/**') }}
         PATH: working-directory/${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}/

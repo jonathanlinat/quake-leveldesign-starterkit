@@ -1,0 +1,15 @@
+name: setup-python
+description: Installs a specific Python version with pip download caching.
+inputs:
+  CACHE_DEPENDENCY_PATH:
+    required: true
+  PYTHON_VERSION:
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        cache: pip
+        cache-dependency-path: ${{ inputs.CACHE_DEPENDENCY_PATH }}
+        python-version: ${{ inputs.PYTHON_VERSION }}

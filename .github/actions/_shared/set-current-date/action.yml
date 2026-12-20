@@ -5,5 +5,5 @@ runs:
   steps:
     - run: |
         set -euo pipefail
-        echo "CICD_CURRENT_DATE=$(date +'%Y%m%d')" >> $GITHUB_ENV
+        echo "CICD_CURRENT_DATE=$(date +'%Y%m%d')" >> "$GITHUB_ENV"
       shell: bash

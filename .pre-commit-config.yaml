@@ -11,10 +11,18 @@ repos:
       - id: check-merge-conflict
       - id: mixed-line-ending
         args: ['--fix=lf']
+  - repo: local
+    hooks:
+      - id: pinact
+        name: pinact
+        entry: bash -c 'GITHUB_TOKEN="${GITHUB_TOKEN:-$(gh auth token 2>/dev/null)}" exec pinact run "$@"' --
+        language: system
+        files: ^\.github/(workflows/[^/]+|actions/.+/action)\.ya?ml$
   - repo: https://github.com/google/yamlfmt
     rev: v0.21.0
     hooks:
       - id: yamlfmt
+        language: system
   - repo: https://github.com/adrienverge/yamllint
     rev: v1.38.0
     hooks:

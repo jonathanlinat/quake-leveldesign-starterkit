@@ -22,7 +22,7 @@ runs:
       id: cache-restore
       uses: ./.github/actions/_shared/cache-restore
       with:
-        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}
+        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}-${{ hashFiles('.github/actions/continuous-building/ericw-tools/build-binaries/windows/**', '.github/actions/_shared/install-qt/**', '.github/actions/_shared/setup-msvc-environment/**') }}
         PATH: working-directory/${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}/
     - name: Set up the MSVC environment
       if: steps.cache-restore.outputs.CACHE_HIT != 'true'
@@ -38,6 +38,7 @@ runs:
       working-directory: working-directory/
       run: |
         $ErrorActionPreference = 'Stop'
+        $PSNativeCommandUseErrorActionPreference = $true
         .\build-windows.ps1
       shell: pwsh
     - name: Prepare the artifact
@@ -45,14 +46,15 @@ runs:
       working-directory: working-directory/
       run: |
         $ErrorActionPreference = 'Stop'
+        $PSNativeCommandUseErrorActionPreference = $true
         7z x "build-${env:CICD_OPERATING_SYSTEM_NAME}\${env:ARTIFACT_FILENAME}-*.zip" -o"${env:ARTIFACT_FILENAME}-files-${env:CICD_OPERATING_SYSTEM_NAME}\" -y
+      shell: pwsh
       env:
         ARTIFACT_FILENAME: ${{ inputs.ARTIFACT_FILENAME }}
         CICD_OPERATING_SYSTEM_NAME: ${{ inputs.CICD_OPERATING_SYSTEM_NAME }}
-      shell: pwsh
     - name: Save the artifact as cache
       if: steps.cache-restore.outputs.CACHE_HIT != 'true'
       uses: ./.github/actions/_shared/cache-save
       with:
-        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}
+        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}-${{ hashFiles('.github/actions/continuous-building/ericw-tools/build-binaries/windows/**', '.github/actions/_shared/install-qt/**', '.github/actions/_shared/setup-msvc-environment/**') }}
         PATH: working-directory/${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}/

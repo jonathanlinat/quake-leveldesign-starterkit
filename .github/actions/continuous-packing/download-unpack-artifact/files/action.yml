@@ -11,6 +11,8 @@ inputs:
     required: true
   CICD_WORKFLOW:
     required: true
+  RUN_ID:
+    required: true
 runs:
   using: composite
   steps:
@@ -18,7 +20,13 @@ runs:
       with:
         ARTIFACT_FILENAME: ^${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}$
         CICD_WORKFLOW: ${{ inputs.CICD_WORKFLOW }}
+        RUN_ID: ${{ inputs.RUN_ID }}
     - run: |
         set -euo pipefail
-        7z x "${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}.zip" -o"${{ inputs.CICD_PROJECT_SLUG }}-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}/${{ inputs.ARTIFACT_DESTINATION_PATH }}" -y
+        7z x "${ARTIFACT_FILENAME}-files-${CICD_OPERATING_SYSTEM_NAME}.zip" -o"${CICD_PROJECT_SLUG}-${CICD_OPERATING_SYSTEM_NAME}/${ARTIFACT_DESTINATION_PATH}" -y
       shell: bash
+      env:
+        ARTIFACT_DESTINATION_PATH: ${{ inputs.ARTIFACT_DESTINATION_PATH }}
+        ARTIFACT_FILENAME: ${{ inputs.ARTIFACT_FILENAME }}
+        CICD_OPERATING_SYSTEM_NAME: ${{ inputs.CICD_OPERATING_SYSTEM_NAME }}
+        CICD_PROJECT_SLUG: ${{ inputs.CICD_PROJECT_SLUG }}

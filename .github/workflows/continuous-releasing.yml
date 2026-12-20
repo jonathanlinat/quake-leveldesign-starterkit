@@ -3,12 +3,13 @@ on:
   workflow_run:
     workflows: Continuous Packing
     types: completed
+    branches: [main]
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   actions: read
-  contents: write
+  contents: read
 env:
   CICD_PROJECT_ACRONYM: QLDSK
   CICD_PROJECT_SLUG: quake-leveldesign-starterkit
@@ -20,9 +21,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout the local repository files
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.workflow_run.head_sha }}
       - name: Check the previous workflow status
         uses: ./.github/actions/_shared/check-previous-workflow-status
   release-starter-kit:
@@ -30,11 +33,16 @@ jobs:
     needs: run-on-workflow-success
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: write
     steps:
       - name: Checkout the local repository files
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.workflow_run.head_sha }}
       - name: Set the current commit HEAD SHA
         uses: ./.github/actions/_shared/set-current-commit-head-sha
       - name: Set the current date
@@ -42,12 +50,20 @@ jobs:
       - name: "Release Files: Download the artifact"
         uses: ./.github/actions/_shared/download-artifact
         with:
-          ARTIFACT_FILENAME: ^${{ env.CICD_PROJECT_SLUG }}.*$
+          ARTIFACT_FILENAME: ^${{ env.CICD_PROJECT_SLUG }}-(release-notes|linux|windows)$
           CICD_WORKFLOW: continuous-packing.yml
+          RUN_ID: ${{ github.event.workflow_run.id }}
       - name: "Release Notes: Unpack the artifact"
         run: |
           set -euo pipefail
-          7z x "${{ env.CICD_PROJECT_SLUG }}-${{ env.CICD_CURRENT_DATE }}-release-notes.zip" -o"${{ env.CICD_PROJECT_SLUG }}/" -y
+          7z x "${CICD_PROJECT_SLUG}-release-notes.zip" -o"${CICD_PROJECT_SLUG}/" -y
+        shell: bash
+      - name: "Release Files: Rename the archives"
+        run: |
+          set -euo pipefail
+          for os_name in windows linux; do
+            mv "${CICD_PROJECT_SLUG}-${os_name}.zip" "${CICD_PROJECT_SLUG}-${CICD_CURRENT_DATE}-${os_name}.zip"
+          done
         shell: bash
       - name: Release the starter kit
         uses: ./.github/actions/continuous-releasing/release-starter-kit

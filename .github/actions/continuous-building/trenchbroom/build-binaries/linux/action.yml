@@ -22,13 +22,13 @@ runs:
       id: cache-restore
       uses: ./.github/actions/_shared/cache-restore
       with:
-        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}
+        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}-${{ hashFiles('.github/actions/continuous-building/trenchbroom/build-binaries/linux/**', '.github/actions/_shared/install-qt/**') }}
         PATH: working-directory/${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}/
     - name: Set specific environment variables
       if: steps.cache-restore.outputs.CACHE_HIT != 'true'
       run: |
         set -euo pipefail
-        echo "TB_PULL_REQUEST_HEAD_SHA=${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}" >> $GITHUB_ENV
+        echo "TB_PULL_REQUEST_HEAD_SHA=${GIT_CURRENT_COMMIT_HEAD_SHA}" >> "$GITHUB_ENV"
       shell: bash
     - name: Install Qt
       if: steps.cache-restore.outputs.CACHE_HIT != 'true'
@@ -45,37 +45,41 @@ runs:
       shell: bash
     - name: Compile the source code
       if: steps.cache-restore.outputs.CACHE_HIT != 'true'
-      env:
-        GH_TOKEN: ${{ github.token }}
       run: |
         set -euo pipefail
         docker run --rm \
           --user runner \
-          -e QT_ROOT_DIR="${QT_ROOT_DIR}" \
-          -e GITHUB_TOKEN="${GH_TOKEN}" \
+          -e QT_ROOT_DIR \
+          -e GITHUB_TOKEN \
+          -e GITHUB_WORKSPACE \
           -e CC=gcc-13 \
           -e CXX=g++-13 \
-          -v "${{ github.workspace }}:${{ github.workspace }}" \
+          -v "${GITHUB_WORKSPACE}:${GITHUB_WORKSPACE}" \
           -v "${QT_ROOT_DIR}:${QT_ROOT_DIR}:ro" \
-          -w "${{ github.workspace }}/working-directory" \
+          -w "${GITHUB_WORKSPACE}/working-directory" \
           tb-linux-ci:ubuntu22-gcc13 \
           bash -lc '
             set -euo pipefail
-            git config --global --add safe.directory "${{ github.workspace }}/working-directory"
+            git config --global --add safe.directory "${GITHUB_WORKSPACE}/working-directory"
             ./CI-linux.sh
           '
       shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
     - name: Prepare the artifact
       if: steps.cache-restore.outputs.CACHE_HIT != 'true'
       working-directory: working-directory/
       run: |
         set -euo pipefail
-        mkdir -p ${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}/
-        7z x "cmakebuild/TrenchBroom-*.zip" -o"${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}/" -y
+        mkdir -p "${ARTIFACT_FILENAME}-files-${CICD_OPERATING_SYSTEM_NAME}/"
+        7z x "cmakebuild/TrenchBroom-*.zip" -o"${ARTIFACT_FILENAME}-files-${CICD_OPERATING_SYSTEM_NAME}/" -y
       shell: bash
+      env:
+        ARTIFACT_FILENAME: ${{ inputs.ARTIFACT_FILENAME }}
+        CICD_OPERATING_SYSTEM_NAME: ${{ inputs.CICD_OPERATING_SYSTEM_NAME }}
     - name: Save the artifact as cache
       if: steps.cache-restore.outputs.CACHE_HIT != 'true'
       uses: ./.github/actions/_shared/cache-save
       with:
-        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}
+        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}-${{ hashFiles('.github/actions/continuous-building/trenchbroom/build-binaries/linux/**', '.github/actions/_shared/install-qt/**') }}
         PATH: working-directory/${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}/

@@ -13,6 +13,8 @@ inputs:
     required: true
   LIST_METADATA_FILES:
     required: true
+  RUN_ID:
+    required: true
 runs:
   using: composite
   steps:
@@ -20,16 +22,24 @@ runs:
       with:
         ARTIFACT_FILENAME: ^.*-${{ inputs.ARTIFACT_FILENAME }}.*$
         CICD_WORKFLOW: ${{ inputs.CICD_WORKFLOW }}
+        RUN_ID: ${{ inputs.RUN_ID }}
     - run: |
         set -euo pipefail
-        mkdir -p ${{ inputs.CICD_PROJECT_SLUG }}-release-notes/
-        echo "This is a release of [${{ inputs.CICD_PROJECT_FULL_NAME }}](https://github.com/${{ github.repository_owner }}/${{ inputs.CICD_PROJECT_SLUG }}). For comprehensive details about the project and setup guidance, please [refer to the instructions](https://github.com/${{ github.repository_owner }}/${{ inputs.CICD_PROJECT_SLUG }}/wiki).
-
-        ## Features
-
-        The current version of **${{ inputs.CICD_PROJECT_ACRONYM }}** includes the following set of applications, tools and extras:" >> "${{ inputs.CICD_PROJECT_SLUG }}-release-notes/RELEASE_NOTES.md"
-        IFS=',' read -r -a list_metadata_files <<< "${{ inputs.LIST_METADATA_FILES }}"
+        release_notes_file="${CICD_PROJECT_SLUG}-release-notes/RELEASE_NOTES.md"
+        mkdir -p "${CICD_PROJECT_SLUG}-release-notes/"
+        {
+          printf 'This is a release of [%s](https://github.com/%s/%s). For setup instructions and project details, [read the documentation](https://github.com/%s/%s/wiki).\n\n' "${CICD_PROJECT_FULL_NAME}" "${GITHUB_REPOSITORY_OWNER}" "${CICD_PROJECT_SLUG}" "${GITHUB_REPOSITORY_OWNER}" "${CICD_PROJECT_SLUG}"
+          printf '## Features\n\n'
+          printf '**%s** includes the following applications, tools and extras.\n' "${CICD_PROJECT_ACRONYM}"
+        } >> "${release_notes_file}"
+        IFS=',' read -r -a list_metadata_files <<< "${LIST_METADATA_FILES}"
         for metadata_file in "${list_metadata_files[@]}"; do
-          7z e -so "$metadata_file-${{ inputs.ARTIFACT_FILENAME }}.zip" METADATA.md >> "${{ inputs.CICD_PROJECT_SLUG }}-release-notes/RELEASE_NOTES.md" -y
+          7z e -so "${metadata_file}-${ARTIFACT_FILENAME}.zip" METADATA.md -y >> "${release_notes_file}"
         done
       shell: bash
+      env:
+        ARTIFACT_FILENAME: ${{ inputs.ARTIFACT_FILENAME }}
+        CICD_PROJECT_ACRONYM: ${{ inputs.CICD_PROJECT_ACRONYM }}
+        CICD_PROJECT_FULL_NAME: ${{ inputs.CICD_PROJECT_FULL_NAME }}
+        CICD_PROJECT_SLUG: ${{ inputs.CICD_PROJECT_SLUG }}
+        LIST_METADATA_FILES: ${{ inputs.LIST_METADATA_FILES }}

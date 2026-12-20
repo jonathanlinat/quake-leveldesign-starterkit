@@ -33,7 +33,7 @@ runs:
       id: cache-restore
       uses: ./.github/actions/_shared/cache-restore
       with:
-        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-metadata-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}
+        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-metadata-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}-${{ hashFiles('.github/actions/continuous-building/goldutil/generate-metadata/**', '.github/actions/_shared/set-current-commit-details/**') }}
         PATH: working-directory/${{ inputs.ARTIFACT_FILENAME }}-metadata/
     - name: Set the current commit details
       if: steps.cache-restore.outputs.CACHE_HIT != 'true'
@@ -45,18 +45,25 @@ runs:
       working-directory: working-directory/
       run: |
         set -euo pipefail
-        mkdir -p ${{ inputs.ARTIFACT_FILENAME }}-metadata/
-        echo "
-        - **${{ inputs.ARTIFACT_NAME }}**, ${{ inputs.ARTIFACT_AUTHOR_NAME }}
-
-          > **Commit**: [${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}](https://github.com/${{ inputs.ARTIFACT_REPOSITORY }}/commit/${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}) pushed by [${{ env.GIT_CURRENT_COMMIT_AUTHOR_NAME }}](https://github.com/${{ env.GIT_CURRENT_COMMIT_LOGIN_NAME }}) on **${{ env.GIT_CURRENT_COMMIT_DATE }}**
-          > **Message**: \`${{ env.GIT_CURRENT_COMMIT_MESSAGE }}\`
-          > **Branch**: \`${{ env.GIT_CURRENT_BRANCH_NAME }}\`
-          > **Repository**: https://github.com/${{ inputs.ARTIFACT_REPOSITORY }}" >> ${{ inputs.ARTIFACT_FILENAME }}-metadata/METADATA.md
+        metadata_dir="${ARTIFACT_FILENAME}-metadata"
+        mkdir -p "${metadata_dir}/"
+        {
+          printf '\n'
+          printf -- '- **%s**, %s\n\n' "${ARTIFACT_NAME}" "${ARTIFACT_AUTHOR_NAME}"
+          printf '  > **Commit**: [%s](https://github.com/%s/commit/%s) by %s on %s\n' "${GIT_CURRENT_COMMIT_HEAD_SHA}" "${ARTIFACT_REPOSITORY}" "${GIT_CURRENT_COMMIT_HEAD_SHA}" "${GIT_CURRENT_COMMIT_AUTHOR_NAME}" "${GIT_CURRENT_COMMIT_DATE}"
+          printf '  > **Message**: `%s`\n' "${GIT_CURRENT_COMMIT_MESSAGE}"
+          printf '  > **Branch**: `%s`\n' "${GIT_CURRENT_BRANCH_NAME}"
+          printf '  > **Repository**: https://github.com/%s\n' "${ARTIFACT_REPOSITORY}"
+        } >> "${metadata_dir}/METADATA.md"
       shell: bash
+      env:
+        ARTIFACT_AUTHOR_NAME: ${{ inputs.ARTIFACT_AUTHOR_NAME }}
+        ARTIFACT_FILENAME: ${{ inputs.ARTIFACT_FILENAME }}
+        ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
+        ARTIFACT_REPOSITORY: ${{ inputs.ARTIFACT_REPOSITORY }}
     - name: Save the artifact as cache
       if: steps.cache-restore.outputs.CACHE_HIT != 'true'
       uses: ./.github/actions/_shared/cache-save
       with:
-        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-metadata-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}
+        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-metadata-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}-${{ hashFiles('.github/actions/continuous-building/goldutil/generate-metadata/**', '.github/actions/_shared/set-current-commit-details/**') }}
         PATH: working-directory/${{ inputs.ARTIFACT_FILENAME }}-metadata/

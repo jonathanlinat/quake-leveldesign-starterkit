@@ -5,6 +5,6 @@ runs:
   steps:
     - run: |
         set -euo pipefail
-        echo "NUGET_USERNAME=${{ github.repository_owner }}" >> $GITHUB_ENV
-        echo "NUGET_FEED_URL=https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" >> $GITHUB_ENV
+        echo "NUGET_USERNAME=${GITHUB_REPOSITORY_OWNER}" >> "$GITHUB_ENV"
+        echo "NUGET_FEED_URL=https://nuget.pkg.github.com/${GITHUB_REPOSITORY_OWNER}/index.json" >> "$GITHUB_ENV"
       shell: bash
