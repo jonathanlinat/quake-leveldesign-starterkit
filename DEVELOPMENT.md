@@ -74,12 +74,6 @@ source ~/.zshrc
 > [!NOTE]
 > On ARM machines, replace `Linux_x86_64` with `Linux_arm64`, and `linux_amd64` with `linux_arm64`.
 
-### macOS
-
-```bash
-brew install pre-commit yamlfmt suzuki-shunsuke/pinact/pinact
-```
-
 ### Windows
 
 Run this in **PowerShell**:
@@ -206,7 +200,7 @@ When you commit, `pinact` replaces the tag with its commit SHA and keeps the ver
 ```
 
 > [!IMPORTANT]
-> Keep the `# vX.Y.Z` comments. Dependabot reads them for its weekly update pull requests (see `.github/dependabot.yml`), and `pinact` uses them to check that each SHA matches its version.
+> Keep the `# vX.Y.Z` comments. `pinact` uses them to check that each SHA matches its version, and to update your actions.
 
 ### Check that every pin is correct
 
@@ -238,7 +232,7 @@ git commit --no-verify -m "Describe your change"
 - `pre-commit` hooks: run `pre-commit autoupdate`, then review the changes to `.pre-commit-config.yaml`.
 - `yamlfmt`: when `autoupdate` changes its `rev:`, install that version using **Step 1** so your binary matches the configuration.
 - `pinact`: repeat its part of **Step 1** to get the latest version.
-- Pinned actions: review and merge Dependabot's weekly pull requests.
+- Pinned actions: run `GITHUB_TOKEN="$(gh auth token)" pinact run --update`, review the changes with `git diff`, then commit them.
 
 ---
 
