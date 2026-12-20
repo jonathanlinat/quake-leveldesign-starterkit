@@ -8,6 +8,8 @@ inputs:
 outputs:
   CACHE_HIT:
     value: ${{ steps.cache-restore.outputs.cache-hit }}
+  CACHE_PRIMARY_KEY:
+    value: ${{ steps.cache-restore.outputs.cache-primary-key }}
 runs:
   using: composite
   steps:

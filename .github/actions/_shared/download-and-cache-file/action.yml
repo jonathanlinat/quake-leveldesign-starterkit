@@ -1,5 +1,5 @@
 name: download-and-cache-file
-description: Downloads a remote file with caching based on HTTP headers.
+description: Downloads a remote file, verifies its pinned SHA-256 checksum, and caches it by that checksum.
 inputs:
   DESTINATION_PATH:
     required: true
@@ -9,65 +9,55 @@ inputs:
     required: true
   FILE_TYPE:
     required: true
+  SHA256:
+    required: true
 runs:
   using: composite
   steps:
-    - id: check-version
-      run: |
+    - run: |
         set -euo pipefail
-        HEADERS=$(curl -sIL "${DOWNLOAD_URL}" --max-time 30 --retry 2 || echo "")
-        if [ -z "$HEADERS" ]; then
-          VERSION="url-fallback"
-        else
-          VERSION=$(echo "$HEADERS" | grep -i '^etag:' | tail -n1 | cut -d' ' -f2 | tr -d '\r"' || echo "")
-          if [ -z "$VERSION" ]; then
-            VERSION=$(echo "$HEADERS" | grep -i '^last-modified:' | tail -n1 | cut -d' ' -f2- | tr -d '\r' || echo "")
-          fi
-          if [ -z "$VERSION" ]; then
-            VERSION=$(echo "$HEADERS" | grep -i '^content-length:' | tail -n1 | cut -d' ' -f2 | tr -d '\r' || echo "")
-          fi
-          if [ -z "$VERSION" ]; then
-            VERSION="url-fallback"
-          fi
+        if [[ ! "${SHA256}" =~ ^[0-9a-f]{64}$ ]]; then
+          echo "::error::SHA256 for ${FILENAME} must be 64 lowercase hexadecimal characters, got '${SHA256}'"
+          exit 1
         fi
-        if [ "$VERSION" = "url-fallback" ]; then
-          VERSION_HASH=$(echo "${DOWNLOAD_URL}" | sha256sum | cut -d' ' -f1 | cut -c1-16)
-        else
-          VERSION_HASH=$(echo "$VERSION" | sha256sum | cut -d' ' -f1 | cut -c1-16)
-        fi
-        echo "CACHE_KEY=extras-${FILENAME}-${VERSION_HASH}" >> "$GITHUB_OUTPUT"
       shell: bash
       env:
-        DOWNLOAD_URL: ${{ inputs.DOWNLOAD_URL }}
         FILENAME: ${{ inputs.FILENAME }}
+        SHA256: ${{ inputs.SHA256 }}
     - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       id: cache-restore
       with:
-        key: ${{ steps.check-version.outputs.CACHE_KEY }}
+        key: extras-${{ inputs.FILENAME }}-${{ inputs.SHA256 }}
         path: working-directory/extras-cache/${{ inputs.FILENAME }}/
     - if: steps.cache-restore.outputs.cache-hit != 'true'
       working-directory: working-directory/
       run: |
         set -euo pipefail
+        file="extras-cache/${FILENAME}/download.${FILE_TYPE}"
         mkdir -p "extras-cache/${FILENAME}/"
-        curl -L "${DOWNLOAD_URL}" -o "extras-cache/${FILENAME}/download.${FILE_TYPE}" --retry 3 --retry-delay 5 --retry-max-time 600 --max-time 600 --fail --show-error
+        curl -L "${DOWNLOAD_URL}" -o "${file}" --retry 3 --retry-delay 5 --retry-max-time 600 --max-time 600 --fail --show-error
+        echo "${SHA256}  ${file}" | sha256sum -c -
       shell: bash
       env:
         DOWNLOAD_URL: ${{ inputs.DOWNLOAD_URL }}
         FILENAME: ${{ inputs.FILENAME }}
         FILE_TYPE: ${{ inputs.FILE_TYPE }}
+        SHA256: ${{ inputs.SHA256 }}
     - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       if: steps.cache-restore.outputs.cache-hit != 'true'
       with:
-        key: ${{ steps.check-version.outputs.CACHE_KEY }}
+        key: ${{ steps.cache-restore.outputs.cache-primary-key }}
         path: working-directory/extras-cache/${{ inputs.FILENAME }}/
     - working-directory: working-directory/
       run: |
         set -euo pipefail
+        file="extras-cache/${FILENAME}/download.${FILE_TYPE}"
+        echo "${SHA256}  ${file}" | sha256sum -c -
         mkdir -p "${DESTINATION_PATH}"
-        7z x "extras-cache/${FILENAME}/download.${FILE_TYPE}" -o"${DESTINATION_PATH}" -y
+        7z x "${file}" -o"${DESTINATION_PATH}" -y
       shell: bash
       env:
         DESTINATION_PATH: ${{ inputs.DESTINATION_PATH }}
         FILENAME: ${{ inputs.FILENAME }}
         FILE_TYPE: ${{ inputs.FILE_TYPE }}
+        SHA256: ${{ inputs.SHA256 }}

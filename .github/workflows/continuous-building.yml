@@ -56,7 +56,17 @@ jobs:
       - name: Generate the metadata
         uses: ./.github/actions/_shared/make-dynamic-uses
         with:
-          USES_INPUTS: '{ "ARTIFACT_AUTHOR_NAME": "${{ matrix.project.author }}", "ARTIFACT_DOCUMENTATION_URL": "${{ matrix.project.documentation }}", "ARTIFACT_FILENAME": "${{ matrix.project.filename }}", "ARTIFACT_HOWTO_URL": "${{ matrix.project.howto }}", "ARTIFACT_NAME": "${{ matrix.project.name }}", "ARTIFACT_REPOSITORY": "${{ matrix.project.repo }}", "ARTIFACT_TWITTER_URL": "${{ matrix.project.twitter }}", "ARTIFACT_WEBSITE_URL": "${{ matrix.project.website }}" }'
+          USES_INPUTS: >-
+            {
+            "ARTIFACT_AUTHOR_NAME": ${{ toJSON(matrix.project.author || '') }},
+            "ARTIFACT_DOCUMENTATION_URL": ${{ toJSON(matrix.project.documentation || '') }},
+            "ARTIFACT_FILENAME": ${{ toJSON(matrix.project.filename) }},
+            "ARTIFACT_HOWTO_URL": ${{ toJSON(matrix.project.howto || '') }},
+            "ARTIFACT_NAME": ${{ toJSON(matrix.project.name) }},
+            "ARTIFACT_REPOSITORY": ${{ toJSON(matrix.project.repo || '') }},
+            "ARTIFACT_TWITTER_URL": ${{ toJSON(matrix.project.twitter || '') }},
+            "ARTIFACT_WEBSITE_URL": ${{ toJSON(matrix.project.website || '') }}
+            }
           USES_PATH: ./.github/actions/continuous-building/${{ matrix.project.filename }}/generate-metadata
       - name: Pack and upload the artifact
         uses: ./.github/actions/_shared/pack-upload-artifact
@@ -68,9 +78,6 @@ jobs:
     needs: generate-metadata
     runs-on: ${{ matrix.os }}
     timeout-minutes: 180
-    permissions:
-      contents: read
-      packages: write
     strategy:
       fail-fast: false
       matrix:
@@ -99,7 +106,12 @@ jobs:
       - name: Build the binaries
         uses: ./.github/actions/_shared/make-dynamic-uses
         with:
-          USES_INPUTS: '{ "ARTIFACT_FILENAME": "${{ matrix.project.filename }}", "ARTIFACT_REPOSITORY": "${{ matrix.project.repository }}", "CICD_OPERATING_SYSTEM_NAME": "${{ env.CICD_OPERATING_SYSTEM_NAME }}" }'
+          USES_INPUTS: >-
+            {
+            "ARTIFACT_FILENAME": ${{ toJSON(matrix.project.filename) }},
+            "ARTIFACT_REPOSITORY": ${{ toJSON(matrix.project.repository) }},
+            "CICD_OPERATING_SYSTEM_NAME": ${{ toJSON(env.CICD_OPERATING_SYSTEM_NAME) }}
+            }
           USES_PATH: ./.github/actions/continuous-building/${{ matrix.project.filename }}/build-binaries/${{ env.CICD_OPERATING_SYSTEM_NAME }}
       - name: Pack and upload the artifact
         uses: ./.github/actions/_shared/pack-upload-artifact
@@ -130,7 +142,11 @@ jobs:
       - name: Download the extra files
         uses: ./.github/actions/_shared/make-dynamic-uses
         with:
-          USES_INPUTS: '{ "ARTIFACT_FILENAME": "${{ matrix.project.filename }}", "CICD_OPERATING_SYSTEM_NAME": "${{ env.CICD_OPERATING_SYSTEM_NAME }}" }'
+          USES_INPUTS: >-
+            {
+            "ARTIFACT_FILENAME": ${{ toJSON(matrix.project.filename) }},
+            "CICD_OPERATING_SYSTEM_NAME": ${{ toJSON(env.CICD_OPERATING_SYSTEM_NAME) }}
+            }
           USES_PATH: ./.github/actions/continuous-building/${{ matrix.project.filename }}/get-files
       - name: Pack and upload the artifact
         uses: ./.github/actions/_shared/pack-upload-artifact

@@ -64,5 +64,5 @@ runs:
       if: steps.cache-restore.outputs.CACHE_HIT != 'true'
       uses: ./.github/actions/_shared/cache-save
       with:
-        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}-${{ hashFiles('.github/actions/continuous-building/ericw-tools/build-binaries/linux/**', '.github/actions/_shared/install-qt/**') }}
+        CACHE_KEY: ${{ steps.cache-restore.outputs.CACHE_PRIMARY_KEY }}
         PATH: working-directory/${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}/

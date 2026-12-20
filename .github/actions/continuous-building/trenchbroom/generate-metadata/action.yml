@@ -65,5 +65,5 @@ runs:
       if: steps.cache-restore.outputs.CACHE_HIT != 'true'
       uses: ./.github/actions/_shared/cache-save
       with:
-        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-metadata-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}-${{ hashFiles('.github/actions/continuous-building/trenchbroom/generate-metadata/**', '.github/actions/_shared/set-current-commit-details/**') }}
+        CACHE_KEY: ${{ steps.cache-restore.outputs.CACHE_PRIMARY_KEY }}
         PATH: working-directory/${{ inputs.ARTIFACT_FILENAME }}-metadata/

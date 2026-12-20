@@ -50,7 +50,6 @@ runs:
         docker run --rm \
           --user runner \
           -e QT_ROOT_DIR \
-          -e GITHUB_TOKEN \
           -e GITHUB_WORKSPACE \
           -e CC=gcc-13 \
           -e CXX=g++-13 \
@@ -64,8 +63,6 @@ runs:
             ./CI-linux.sh
           '
       shell: bash
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
     - name: Prepare the artifact
       if: steps.cache-restore.outputs.CACHE_HIT != 'true'
       working-directory: working-directory/
@@ -81,5 +78,5 @@ runs:
       if: steps.cache-restore.outputs.CACHE_HIT != 'true'
       uses: ./.github/actions/_shared/cache-save
       with:
-        CACHE_KEY: ${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}-${{ env.GIT_CURRENT_COMMIT_HEAD_SHA }}-${{ hashFiles('.github/actions/continuous-building/trenchbroom/build-binaries/linux/**', '.github/actions/_shared/install-qt/**') }}
+        CACHE_KEY: ${{ steps.cache-restore.outputs.CACHE_PRIMARY_KEY }}
         PATH: working-directory/${{ inputs.ARTIFACT_FILENAME }}-files-${{ inputs.CICD_OPERATING_SYSTEM_NAME }}/

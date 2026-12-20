@@ -20,6 +20,7 @@ runs:
         DOWNLOAD_URL: https://www.slipseer.com/index.php?resources/prototype-wad.263/version/448/download&file=3663
         FILENAME: prototype-wad
         FILE_TYPE: zip
+        SHA256: 6622904fa96e82550b8c73b69f8ec8a3aa7bc8c11127909a51f57331cc0a860c
     - name: "Quake Palette: Download and cache"
       uses: ./.github/actions/_shared/download-and-cache-file
       with:
@@ -27,6 +28,7 @@ runs:
         DOWNLOAD_URL: https://quakewiki.org/w/images/d/d2/quake_palette.zip
         FILENAME: quake-palette
         FILE_TYPE: zip
+        SHA256: 071c79d91320897bb16495656b5c9b88fddbc1593f2d225b7609514a7593d7b9
     - name: "TrenchBroom Quake Map Source: Download and cache"
       uses: ./.github/actions/_shared/download-and-cache-file
       with:
@@ -34,6 +36,7 @@ runs:
         DOWNLOAD_URL: https://toolness-media.s3.amazonaws.com/quake/trenchbroom_quake_map_source.zip
         FILENAME: trenchbroom-quake-map-source
         FILE_TYPE: zip
+        SHA256: ad0edb8f5771ab7df4a2fb62220dfba6cfc7e5bc100d06f2701ea650bebe4fba
     - name: "Digit's Developer Textures: Download and cache"
       uses: ./.github/actions/_shared/download-and-cache-file
       with:
@@ -41,3 +44,4 @@ runs:
         DOWNLOAD_URL: https://files.gamebanana.com/mods/digits-devtex-13.rar
         FILENAME: digits-developer-textures
         FILE_TYPE: rar
+        SHA256: fac3c178717561a03f4f016d42e895555cb43f206d947db2a870c1f3c52aee47
